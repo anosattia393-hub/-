@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحانات ماث للأطفال</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    text-align: center;
+    background: linear-gradient(to bottom right, #8fd3f4, #84fab0);
+    color: #333;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    background-color: #ffeb3b;
+    color: #333;
+    padding: 15px;
+    border-bottom: 5px solid #fbc02d;
+  }
+  input, button {
+    font-size: 18px;
+    padding: 10px;
+    margin: 10px;
+  }
+  .level-btn {
+    background-color: #4CAF50;
+    color: white;
+    font-size: 20px;
+    margin: 15px;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .level-btn:hover { background-color: #45a049; }
+  #game, #result, #nameInputDiv { display: none; }
+  #timer {
+    font-size: 24px;
+    margin: 10px;
+    color: #e91e63;
+    font-weight: bold;
+  }
+  #question {
+    font-size: 28px;
+    margin: 20px;
+    color: #1a237e;
+  }
+  #submitBtn {
+    background-color: #ff9800;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  #submitBtn:hover { background-color: #fb8c00; }
+  #result {
+    font-size: 26px;
+    color: #2e7d32;
+    margin-top: 30px;
+  }
+  #printBtn {
+    background-color: #2196F3;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-size: 18px;
+  }
+  #printBtn:hover { background-color: #1976D2; }
+</style>
+</head>
+<body>
+
+<h1>🎯  انس للامتحنات الصعبه والاسهال والريحه الوحشه اففففف🎯</h1>
+
+<div id="menu">
+  <h2>اختر الامتحان</h2>
+  <button class="level-btn" onclick="showNameInput('medium')">امتحان 1️⃣ متوسط</button>
+  <button class="level-btn" onclick="showNameInput('hard')">امتحان 2️⃣ صعب</button>
+  <button class="level-btn" onclick="showNameInput('veryhard')">امتحان 3️⃣ صعب جدًا</button>
+</div>
+
+<div id="nameInputDiv">
+  <p>اكتب اسمك:</p>
+  <input type="text" id="playerName" placeholder="الاسم">
+  <br>
+  <button onclick="startExamWithName()">ابدأ الامتحان</button>
+</div>
+
+<div id="game">
+  <div id="timer">الوقت: 300</div>
+  <div id="question"></div>
+  <input type="number" id="answer" placeholder="اكتب الإجابة">
+  <br>
+  <button id="submitBtn" onclick="checkAnswer()">إرسال</button>
+</div>
+
+<div id="result"></div>
+
+<audio id="correctSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="wrongSound" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+<audio id="endSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+<script>
+let timer, timeLeft = 300;
+let score = 0, questionCount = 0;
+let num1, num2, operation, correctAnswer;
+let currentLevel = '';
+let playerName = '';
+
+function showNameInput(level){
+  currentLevel = level;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('nameInputDiv').style.display = 'block';
+}
+
+function startExamWithName(){
+  playerName = document.getElementById('playerName').value || "لاسم مجهول";
+  document.getElementById('nameInputDiv').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  score = 0;
+  questionCount = 0;
+  timeLeft = 300;
+  document.getElementById('timer').innerText = 'الوقت: ' + timeLeft;
+  timer = setInterval(countdown, 1000);
+  generateQuestion();
+}
+
+function countdown() {
+  timeLeft--;
+  document.getElementById('timer').innerText = 'الوقت: ' + timeLeft;
+  if (timeLeft <= 0) endExam();
+}
+
+function generateQuestion() {
+  questionCount++;
+  if (questionCount > 15) { endExam(); return; }
+
+  let range = 20;
+  if (currentLevel === 'hard') range = 50;
+  if (currentLevel === 'veryhard') range = 100;
+
+  num1 = Math.floor(Math.random() * range) + 1;
+  num2 = Math.floor(Math.random() * range) + 1;
+  const ops = ['+', '-', '*'];
+  operation = ops[Math.floor(Math.random() * ops.length)];
+
+  correctAnswer = eval(num1 + operation + num2);
+  document.getElementById('question').innerText = `السؤال ${questionCount}: ${num1} ${operation} ${num2} = ؟`;
+  document.getElementById('answer').value = '';
+}
+
+function checkAnswer() {
+  const userAnswer = parseInt(document.getElementById('answer').value);
+  const correctSound = document.getElementById('correctSound');
+  const wrongSound = document.getElementById('wrongSound');
+
+  if (userAnswer === correctAnswer) {
+    score += 5;
+    correctSound.play();
+  } else {
+    wrongSound.play();
+  }
+  generateQuestion();
+}
+
+function endExam() {
+  clearInterval(timer);
+  document.getElementById('game').style.display = 'none';
+  const endSound = document.getElementById('endSound');
+  endSound.play();
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').innerHTML = `
+    🏆 انتهى الامتحان!<br>
+    اللاعب: ${playerName}<br>
+    حصلت على: ${score} جنيه 💰<br>
+    معمول بواسطة احمد
+    <button id="printBtn" onclick="printCertificate()">🖨️ طباعة الشهادة</button>
+  `;
+}
+
+function printCertificate(){
+  const printContent = `
+    <h1>🏆 شهادة نجاح 🏆</h1>
+    <p>اللاعب: ${playerName}</p>
+    <p>حصل على: ${score} جنيه 💰</p>
+  `;
+  const newWin = window.open('', '', 'width=600,height=400');
+  newWin.document.write(printContent);
+  newWin.document.close();
+  newWin.print();
+}
+</script>
+
+<p style="margin-top:50px; color:#333;">
+  made by <strong>Ahmed Attia</strong><br>
+  للتواصل: <strong>01027775888</strong> - <strong>anosattia393@gmail.com</strong>
+</p>
+
+</body>
+</html>
